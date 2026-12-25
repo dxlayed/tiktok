@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<title>TikTok Transfer</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  :root{
+    --ink:#161823; --ink2:rgba(22,24,35,.75); --ink3:rgba(22,24,35,.5);
+    --line:rgba(22,24,35,.08); --soft:#f6f6f6;
+    --pink1:#ff4081; --pink2:#ff2d8a; --red:#fe2c55;
+    --green:#22c55e;
+  }
+  html,body{
+    height:100%;background:#000;color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Segoe UI',Roboto,sans-serif;
+    overflow:hidden;
+  }
+  body{
+    background:linear-gradient(135deg,#1a0820,#0a0510);
+    display:flex;align-items:center;justify-content:center;padding:20px;
+  }
+
+  /* phone frame */
+  .phone{
+    width:min(380px,100vw);
+    height:min(780px,95vh);
+    background:#000;
+    border-radius:52px;
+    padding:10px;
+    position:relative;
+    box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 2px #2a2a2a;
+  }
+  .phone::before{
+    content:'';position:absolute;top:18px;left:50%;transform:translateX(-50%);
+    width:120px;height:32px;background:#000;border-radius:999px;z-index:20;
+  }
+  .screen{
+    width:100%;height:100%;background:#fff;border-radius:42px;
+    overflow:hidden;position:relative;
+  }
+
+  /* status bar */
+  .sbar{
+    height:50px;padding:16px 28px 0;display:flex;justify-content:space-between;
+    align-items:flex-start;font-size:15px;font-weight:600;
+  }
+  .sbar .ic{display:flex;gap:6px;align-items:center}
+  .sbar .ic svg{width:18px;height:18px}
+
+  /* nav bar */
+  .nav{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:12px 20px 8px;position:relative;
+  }
+  .nav h2{font-size:17px;font-weight:600;position:absolute;left:50%;transform:translateX(-50%)}
+  .nav button{background:none;border:none;cursor:pointer;color:var(--ink);padding:6px;display:flex;align-items:center;justify-content:center}
+  .nav button svg{width:22px;height:22px}
+
+  /* page container */
+  .page{position:absolute;inset:50px 0 0 0;overflow-y:auto;background:#fff;display:none}
+  .page.on{display:block}
+
+  /* ===== EXCHANGE PAGE — compact ===== */
+  .ex-top{text-align:center;padding:4px 20px 10px}
+  .ex-top h3{font-size:11px;color:var(--ink2);font-weight:500;margin-bottom:4px}
+  .bal-row{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:4px}
+  .bal-row .bv{font-size:26px;font-weight:700;letter-spacing:-.5px;line-height:1}
+  .bal-sub{font-size:11px;color:var(--ink3);display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;padding:0 20px}
+  .bal-sub svg{width:12px;height:12px;flex-shrink:0}
+
+  /* Get Coins pill */
+  .get-coins-pill{
+    margin:8px 20px 0;background:var(--soft);border-radius:10px;
+    padding:8px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;
+    transition:background .15s;
+  }
+  .get-coins-pill:hover{background:#eee}
+  .get-coins-pill svg{width:22px;height:22px;flex-shrink:0}
+  .get-coins-pill .gc-label{font-size:13px;font-weight:600;color:var(--ink)}
+  .get-coins-pill .gc-count{font-size:11px;color:var(--ink3);margin-top:1px}
+  .get-coins-pill .gc-right{margin-left:auto;display:flex;align-items:center;gap:4px;color:var(--red);font-size:12px;font-weight:600}
+
+  /* From-me compact chip */
+  .from-chip{
+    margin:8px 20px 0;display:flex;align-items:center;gap:8px;padding:6px 12px;
+    background:var(--soft);border-radius:999px;width:fit-content;
+  }
+  .from-chip .fc-av{
+    width:28px;height:28px;border-radius:50%;flex-shrink:0;overflow:hidden;position:relative;
+    background:linear-gradient(135deg,var(--red),var(--cyan));
+    display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;
+  }
+  .from-chip .fc-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .from-chip .fc-label{font-size:11px;color:var(--ink3)}
+  .from-chip .fc-handle{font-size:12px;font-weight:600;color:var(--ink)}
+
+  .sect-label{font-size:12px;color:var(--ink);font-weight:500;padding:10px 20px 4px}
+
+  /* compact "from" uname input */
+  .from-uname{
+    margin:0 20px;background:var(--soft);border-radius:999px;
+    padding:6px 12px;display:flex;align-items:center;gap:6px;max-width:260px;
+  }
+  .from-uname .at{color:var(--ink3);font-size:13px;font-weight:500}
+  .from-uname input{
+    flex:1;border:none;background:none;outline:none;
+    font-size:13px;font-weight:500;color:var(--ink);font-family:inherit;min-width:0;
+  }
+  .from-uname .clear{background:none;border:none;cursor:pointer;padding:2px;color:var(--ink3);display:flex}
+  .from-uname .clear svg{width:14px;height:14px}
+  .from-uname .spinner{
+    width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--red);
+    border-radius:50%;animation:spin .8s linear infinite;display:none;
+  }
+  .from-uname .spinner.on{display:block}
+
+  /* small sending-from chip */
+  .from-chip-sm{
+    margin:6px 20px 0;display:none;align-items:center;gap:8px;
+    padding:6px 12px 6px 6px;background:var(--soft);border-radius:999px;
+    width:fit-content;max-width:calc(100% - 40px);
+  }
+  .from-chip-sm.on{display:inline-flex}
+  .from-chip-sm.err{background:#fef2f2;border:1px solid #fecaca}
+  .from-chip-sm .av{
+    width:26px;height:26px;border-radius:50%;flex-shrink:0;overflow:hidden;position:relative;
+    background:linear-gradient(135deg,#fe2c55,#25f4ee);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:11px;
+  }
+  .from-chip-sm .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .from-chip-sm .fc-label{font-size:10px;color:var(--ink3);text-transform:none}
+  .from-chip-sm .info{display:flex;align-items:baseline;gap:5px;min-width:0}
+  .from-chip-sm .rn{font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .from-chip-sm .rh{font-size:11px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  .uname-field{
+    margin:0 20px;background:var(--soft);border-radius:10px;
+    padding:10px 14px;display:flex;align-items:center;gap:8px;
+  }
+  .uname-field .at{color:var(--ink3);font-size:15px;font-weight:500}
+  .uname-field input{
+    flex:1;border:none;background:none;outline:none;
+    font-size:15px;font-weight:500;color:var(--ink);font-family:inherit;min-width:0;
+  }
+  .uname-field .clear{background:none;border:none;cursor:pointer;padding:4px;color:var(--ink3);display:flex}
+  .uname-field .clear svg{width:16px;height:16px}
+  .uname-field .spinner{
+    width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--red);
+    border-radius:50%;animation:spin .8s linear infinite;display:none;
+  }
+  .uname-field .spinner.on{display:block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* recipient preview card */
+  .rec-card{
+    margin:8px 20px 0;background:#fff;border:1px solid var(--line);
+    border-radius:10px;padding:10px;display:none;align-items:center;gap:10px;
+  }
+  .rec-card.on{display:flex}
+  .rec-card.err{border-color:#ef4444;background:#fef2f2}
+  .rec-card .av{
+    width:44px;height:44px;border-radius:50%;flex-shrink:0;
+    background:linear-gradient(135deg,#fe2c55,#25f4ee);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;
+    overflow:hidden;position:relative;
+  }
+  .rec-card .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .rec-card .info{flex:1;min-width:0}
+  .rec-card .rn{font-size:14px;font-weight:600;display:flex;align-items:center;gap:4px}
+  .rec-card .rn .verified{width:14px;height:14px;color:#20d5ec}
+  .rec-card .rh{font-size:12px;color:var(--ink3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rec-card .secUid{font-size:10px;color:var(--ink3);margin-top:3px;font-family:monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* amount presets — compact */
+  .preset-head{padding:10px 20px 4px}
+  .preset-head h4{font-size:12px;color:var(--ink);font-weight:500}
+  .amt-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:0 20px}
+  .amt{
+    background:var(--soft);border:1.5px solid transparent;border-radius:10px;
+    padding:8px 6px;text-align:center;cursor:pointer;transition:border-color .15s;
+  }
+  .amt.sel{background:#fff;border-color:var(--red)}
+  .amt .top{display:flex;align-items:center;justify-content:center;gap:4px;margin-bottom:2px}
+  .amt .top svg{width:14px;height:14px}
+  .amt .num{font-size:14px;font-weight:700}
+  .amt .cost{font-size:11px;color:var(--ink3)}
+
+  /* custom amount block — tiktok style */
+  .custom-block{
+    margin:10px 20px 0;background:#fff;border:1px solid var(--line);
+    border-radius:12px;padding:0;overflow:hidden;
+  }
+  .custom-top{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:12px 14px 10px;
+  }
+  .custom-top .ct-label{font-size:13px;color:var(--ink);font-weight:500}
+  .custom-top .ct-all{font-size:13px;color:var(--ink);font-weight:600;cursor:pointer;background:none;border:none;font-family:inherit;padding:0}
+  .custom-row{display:flex;align-items:center;gap:8px;padding:0 14px 12px;border-top:1px solid var(--line);padding-top:12px}
+  .custom-row svg{width:22px;height:22px;flex-shrink:0}
+  .custom-row input{
+    flex:1;border:none;background:none;outline:none;
+    font-size:22px;font-weight:700;color:var(--ink);font-family:inherit;min-width:0;
+    letter-spacing:-.3px;
+  }
+  .custom-row input::placeholder{color:var(--ink3);font-weight:500;font-size:16px}
+  .custom-cost{font-size:11px;color:var(--ink3);padding:0 14px 10px}
+
+  .legal{padding:10px 20px 100px;font-size:10px;color:var(--ink3);line-height:1.4}
+  .legal a{color:var(--red);text-decoration:none}
+
+  .ex-footer{
+    position:absolute;left:0;right:0;bottom:0;
+    background:linear-gradient(180deg,rgba(255,255,255,0),#fff 20%);
+    padding:10px 20px 20px;display:flex;align-items:center;gap:10px;
+  }
+  .ex-btn{
+    flex:1;background:linear-gradient(135deg,var(--pink1),var(--pink2));
+    color:#fff;border:none;padding:14px;border-radius:999px;
+    font-weight:700;font-size:15px;cursor:pointer;font-family:inherit;
+    box-shadow:0 4px 12px rgba(255,45,138,.3);
+  }
+  .ex-btn:active{opacity:.9}
+  .ex-btn:disabled{background:#e0e0e0;color:#999;box-shadow:none;cursor:not-allowed}
+
+  /* ===== COMPLETED PAGE ===== */
+  .done-screen{padding:20px;text-align:center;height:100%;display:flex;flex-direction:column;overflow-y:auto}
+  .done-check{
+    width:72px;height:72px;border-radius:50%;background:var(--green);
+    display:flex;align-items:center;justify-content:center;margin:16px auto 16px;
+    box-shadow:0 8px 24px rgba(34,197,94,.3);flex-shrink:0;
+  }
+  .done-check svg{width:40px;height:40px;color:#fff}
+  .done-screen h2{font-size:22px;font-weight:700;margin-bottom:6px}
+  .done-sub{font-size:14px;color:var(--ink2);margin-bottom:20px;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap}
+  .done-sub svg{width:16px;height:16px}
+
+  /* recipient card on done page */
+  .done-rec{
+    display:flex;align-items:center;gap:12px;background:var(--soft);
+    border-radius:12px;padding:12px;margin-bottom:8px;text-align:left;
+  }
+  .done-rec .av{
+    width:44px;height:44px;border-radius:50%;position:relative;overflow:hidden;
+    background:linear-gradient(135deg,#fe2c55,#25f4ee);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;flex-shrink:0;
+  }
+  .done-rec .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .done-rec .rn{font-size:14px;font-weight:600;display:flex;align-items:center;gap:4px}
+  .done-rec .rh{font-size:12px;color:var(--ink3)}
+
+  .receipt{text-align:left;padding:0 4px}
+  .receipt .row{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    padding:14px 0;border-bottom:1px solid var(--line);
+  }
+  .receipt .row:last-child{border-bottom:none}
+  .receipt .lbl{font-size:13px;color:var(--ink3);flex-shrink:0}
+  .receipt .val{font-size:13px;font-weight:600;color:var(--ink);text-align:right;word-break:break-all}
+
+  .back-btn{
+    background:linear-gradient(135deg,#4ade80,#22c55e);
+    color:#fff;border:none;padding:14px;border-radius:999px;
+    font-weight:700;font-size:15px;cursor:pointer;margin-top:auto;font-family:inherit;
+    box-shadow:0 4px 12px rgba(34,197,94,.3);
+  }
+  .back-btn:active{opacity:.9}
+
+  /* toast */
+  .toast{
+    position:absolute;top:70px;left:50%;transform:translateX(-50%) translateY(-120%);
+    background:rgba(0,0,0,.85);color:#fff;padding:10px 18px;border-radius:999px;
+    font-weight:500;z-index:2100;transition:transform .3s;
+    font-size:13px;white-space:nowrap;
+  }
+  .toast.on{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="screen">
+
+    <!-- status bar -->
+    <div class="sbar">
+      <span>2:10</span>
+      <div class="ic">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 8.5h2v6H2zm4-2h2v10H6zm4-2h2v14h-2zm4-2h2v18h-2zm4-2h2v22h-2z"/></svg>
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a16 16 0 0 1 11 4.3l-1.6 1.7A13 13 0 0 0 12 5.5 13 13 0 0 0 2.6 9L1 7.3A16 16 0 0 1 12 3Zm0 4a12 12 0 0 1 8 3l-1.6 1.7A9 9 0 0 0 12 9.5a9 9 0 0 0-6.4 2.2L4 10A12 12 0 0 1 12 7Zm0 4a8 8 0 0 1 5 1.7l-1.6 1.7A5 5 0 0 0 12 13.5a5 5 0 0 0-3.4 1.2L7 13a8 8 0 0 1 5-2Zm0 4.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z"/></svg>
+        <svg viewBox="0 0 28 14" fill="none"><rect x="1" y="1" width="22" height="12" rx="3" stroke="currentColor" stroke-width="1" opacity=".4"/><rect x="24" y="5" width="2" height="4" fill="currentColor" opacity=".4"/><rect x="2.5" y="2.5" width="19" height="9" rx="1.5" fill="currentColor"/></svg>
+      </div>
+    </div>
+
+    <!-- EXCHANGE PAGE -->
+    <div class="page on" id="pageExchange">
+      <div class="nav">
+        <button aria-label="back">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 4L7 12l8.5 8L17 18.5 10.5 12 17 5.5 15.5 4Z"/></svg>
+        </button>
+        <h2>TikTok Transfer</h2>
+        <button aria-label="settings" id="settingsBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M10 9a2 2 0 1 1 4 .5c0 1-1 1.5-2 2v1"/><circle cx="12" cy="16" r=".7" fill="currentColor"/></svg>
+        </button>
+      </div>
+
+      <div class="ex-top">
+        <h3>Exchange</h3>
+        <div class="bal-row">
+          <div class="bv" id="balanceMain">$98,545,744,686.04</div>
+          <button id="curChip" style="background:var(--soft);border:none;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;color:var(--ink);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:3px">USD
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15.4L6.6 10 8 8.6l4 4 4-4L17.4 10 12 15.4Z"/></svg>
+          </button>
+        </div>
+        <div class="bal-sub">
+          <span id="balanceSub">= $98,545,744,686.04</span> |
+          <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#FFB84D"/><circle cx="24" cy="24" r="18" fill="#F7A80F"/><path d="M34.34 18.18a5.78 5.78 0 0 1-5.82-5.74h-3.87v15.63c0 1.94-1.6 3.5-3.56 3.5a3.53 3.53 0 1 1 .97-6.88v-3.9a7.38 7.38 0 1 0 6.46 7.28v-7.98a9.73 9.73 0 0 0 5.82 1.92v-3.83Z" fill="#fff"/></svg>
+          <span id="balanceCoin">6,130,837,020,300</span>
+        </div>
+      </div>
+
+      <!-- GET COINS PILL -->
+      <div class="get-coins-pill" id="topupBtn">
+        <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><g><circle cx="24" cy="24" r="24" fill="#FFB84D"/><circle cx="24" cy="24" r="23" fill="#FFDE55"/><circle cx="24" cy="24" r="18" fill="#F7A80F"/><path d="M34.34 18.18a5.78 5.78 0 0 1-5.82-5.74h-3.87v15.63c0 1.94-1.6 3.5-3.56 3.5a3.53 3.53 0 1 1 .97-6.88v-3.9a7.38 7.38 0 1 0 6.46 7.28v-7.98a9.73 9.73 0 0 0 5.82 1.92v-3.83Z" fill="#fff"/></g></svg>
+        <div>
+          <div class="gc-label">Coins</div>
+          <div class="gc-count"><span id="balanceCoinMini">6,130,837,020,300</span></div>
+        </div>
+        <div class="gc-right">Get Coins <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 4L17 12l-8.5 8L7 18.5 13.5 12 7 5.5 8.5 4Z"/></svg></div>
+      </div>
+
+      <!-- hidden from-uname input — managed via Settings now -->
+      <div class="from-uname" style="display:none">
+        <input id="fromUname" type="text" autocomplete="off">
+        <div class="spinner" id="fromSpin"></div>
+        <button class="clear" id="fromClearBtn" aria-label="clear" style="display:none"></button>
+      </div>
+      <!-- small sending-from chip -->
+      <div class="from-chip-sm" id="fromCard">
+        <div class="av" id="fromAv2">?</div>
+        <span class="fc-label">sending from</span>
+        <span class="info"><span class="rn" id="fromName">—</span><span class="rh" id="fromHandle2">—</span></span>
+        <!-- hidden placeholders so the shared lookup code still finds them -->
+        <span class="secUid" id="fromSecUid" style="display:none"></span>
+      </div>
+
+      <div class="sect-label">TikTok username (recipient)</div>
+      <div class="uname-field">
+        <span class="at">@</span>
+        <input id="uname" type="text" placeholder="Enter recipient username" autocomplete="off" autocapitalize="none" spellcheck="false">
+        <div class="spinner" id="spin"></div>
+        <button class="clear" id="clearBtn" aria-label="clear">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4 13.6L15.6 16 12 12.4 8.4 16 7 15.6 11.6 12 7 8.4 8.4 7 12 11.6 15.6 7 16 8.4 12.4 12 16 15.6Z"/></svg>
+        </button>
+      </div>
+
+      <div class="rec-card" id="recCard">
+        <div class="av" id="recAv">?</div>
+        <div class="info">
+          <div class="rn" id="recName">—</div>
+          <div class="rh" id="recHandle">—</div>
+          <div class="secUid" id="recSecUid"></div>
+        </div>
+      </div>
+
+      <div class="preset-head">
+        <h4>Exchange earnings for Coins</h4>
+      </div>
+      <div class="amt-grid" id="amtGrid"></div>
+
+      <div class="custom-block" id="customField">
+        <div class="custom-top">
+          <span class="ct-label">Number of Coins</span>
+          <button class="ct-all" id="allBtn">All</button>
+        </div>
+        <div class="custom-row">
+          <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#FFB84D"/><circle cx="24" cy="24" r="23" fill="#FFDE55"/><circle cx="24" cy="24" r="18" fill="#F7A80F"/><path d="M34.34 18.18a5.78 5.78 0 0 1-5.82-5.74h-3.87v15.63c0 1.94-1.6 3.5-3.56 3.5a3.53 3.53 0 1 1 .97-6.88v-3.9a7.38 7.38 0 1 0 6.46 7.28v-7.98a9.73 9.73 0 0 0 5.82 1.92v-3.83Z" fill="#fff"/></svg>
+          <input id="customAmt" type="number" placeholder="Custom amount" inputmode="numeric">
+        </div>
+        <div class="custom-cost" id="customCost"></div>
+      </div>
+
+      <div style="height:160px"></div>
+
+      <div class="ex-footer" style="flex-direction:column;gap:0">
+        <div id="exNotice" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#dc2626;padding:8px 12px;border-radius:8px;font-size:11px;font-weight:600;margin-bottom:8px;width:100%;text-align:center"></div>
+        <div style="padding:8px 12px;background:var(--soft);border-radius:8px;font-size:10px;color:var(--ink2);line-height:1.4;margin-bottom:8px;width:100%">
+          Contact <a href="mailto:transfer-support@tiktok.com" style="color:var(--red);text-decoration:none;font-weight:700">transfer-support@tiktok.com</a> for any issues. Response within <b>48 hours</b>. Include your Transaction ID.
+        </div>
+        <button class="ex-btn" id="exBtn" style="width:100%">Exchange</button>
+      </div>
+    </div>
+
+    <!-- COMPLETED PAGE -->
+    <div class="page" id="pageDone">
+      <div class="nav">
+        <button aria-label="back" id="doneBack">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 4L7 12l8.5 8L17 18.5 10.5 12 17 5.5 15.5 4Z"/></svg>
+        </button>
+        <h2>Exchange Completed</h2>
+        <button aria-label="close" id="doneClose">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4Z"/></svg>
+        </button>
+      </div>
+
+      <div class="done-screen">
+        <div class="done-check">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l6 6L20 6"/></svg>
+        </div>
+        <h2>Exchange Completed!</h2>
+        <div class="done-sub">
+          You exchanged for
+          <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#FFB84D"/><circle cx="24" cy="24" r="18" fill="#F7A80F"/><path d="M34.34 18.18a5.78 5.78 0 0 1-5.82-5.74h-3.87v15.63c0 1.94-1.6 3.5-3.56 3.5a3.53 3.53 0 1 1 .97-6.88v-3.9a7.38 7.38 0 1 0 6.46 7.28v-7.98a9.73 9.73 0 0 0 5.82 1.92v-3.83Z" fill="#fff"/></svg>
+          <b id="doneCoins">0 Coins</b>
+        </div>
+
+        <div class="done-rec">
+          <div class="av" id="doneAv">?</div>
+          <div>
+            <div class="rn" id="doneRn">—</div>
+            <div class="rh" id="doneRh">—</div>
+          </div>
+        </div>
+
+        <div class="receipt">
+          <div class="row" id="doneNoteRow" style="display:none"><span class="lbl">Message</span><span class="val" id="doneNote" style="font-style:italic">—</span></div>
+          <div class="row"><span class="lbl">From</span><span class="val" id="doneFrom">—</span></div>
+          <div class="row"><span class="lbl">Recipient</span><span class="val" id="doneRec">—</span></div>
+          <div class="row"><span class="lbl">Followers</span><span class="val" id="doneFollowers">—</span></div>
+          <div class="row"><span class="lbl">Coins Exchanged</span><span class="val" id="doneExCoins">—</span></div>
+          <div class="row"><span class="lbl">Deducted Amount</span><span class="val" id="doneDeduct">—</span></div>
+          <div class="row"><span class="lbl">Transaction ID</span><span class="val" id="doneTxId" style="font-family:monospace;font-size:10px">—</span></div>
+          <div class="row"><span class="lbl">Time</span><span class="val" id="doneTime">—</span></div>
+        </div>
+        <div style="margin-top:14px;padding:12px;background:var(--soft);border-radius:8px;font-size:11px;color:var(--ink2);line-height:1.5;text-align:left">
+          Support: <a href="mailto:transfer-support@tiktok.com" style="color:var(--red);text-decoration:none;font-weight:600">transfer-support@tiktok.com</a> · Response within <b>48 hours</b>. Reference your Transaction ID.
+        </div>
+
+        <button class="back-btn" id="goBack">← Go back</button>
+      </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settingsMask" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:center;justify-content:center;padding:20px">
+      <div style="background:#fff;border-radius:16px;padding:20px;width:100%;max-width:340px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <h3 style="font-size:17px;font-weight:700">Settings</h3>
+          <button id="settingsClose" style="background:none;border:none;cursor:pointer;color:var(--ink);padding:4px">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4Z"/></svg>
+          </button>
+        </div>
+
+        <label style="font-size:12px;color:var(--ink2);font-weight:600;display:block;margin-bottom:6px">Your TikTok username</label>
+        <div style="display:flex;align-items:center;background:#f6f6f6;border-radius:8px;padding:12px;margin-bottom:14px;gap:6px">
+          <span style="color:var(--ink3);font-size:14px">@</span>
+          <input id="setMyUser" type="text" style="flex:1;border:none;background:none;outline:none;font-size:14px;font-family:inherit" placeholder="your_tiktok" autocapitalize="none" spellcheck="false">
+        </div>
+
+        <div style="font-size:10px;color:var(--ink3);margin-bottom:14px;padding:8px;background:var(--soft);border-radius:6px">💡 Use <b>Get Coins</b> to add balance — amounts stay accurate based on the real coin rate.</div>
+
+        <label style="font-size:12px;color:var(--ink2);font-weight:600;display:block;margin-bottom:6px">Apify API Token</label>
+        <input id="setApify" type="password" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;font-size:13px;font-family:monospace;outline:none;margin-bottom:6px" placeholder="apify_api_...">
+        <div style="font-size:10px;color:var(--ink3);margin-bottom:16px">Get a free token at apify.com → Settings → Integrations → API tokens</div>
+
+        <button id="settingsSave" style="width:100%;background:linear-gradient(135deg,var(--pink1),var(--pink2));color:#fff;border:none;padding:13px;border-radius:999px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit">Save</button>
+      </div>
+    </div>
+
+    <!-- TOP UP MODAL -->
+    <div id="topupMask" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:600;align-items:center;justify-content:center;padding:20px">
+      <div style="background:#fff;border-radius:16px;padding:20px;width:100%;max-width:340px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <h3 style="font-size:17px;font-weight:700">Get Coins</h3>
+          <button id="topupClose" style="background:none;border:none;cursor:pointer;color:var(--ink);padding:4px">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4Z"/></svg>
+          </button>
+        </div>
+        <div style="font-size:12px;color:var(--ink3);margin-bottom:14px">Recharge Coins to send Gifts</div>
+
+        <!-- Coin packages like tiktok -->
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:12px" id="coinPkgs"></div>
+
+        <!-- custom USD amount -->
+        <div style="padding:10px 12px;background:var(--soft);border-radius:10px;margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--ink3);margin-bottom:4px">
+            <span>Custom amount (USD)</span>
+            <span id="topupCoins" style="color:var(--goldDeep);font-weight:700">0 Coins</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:4px">
+            <span style="font-size:18px;font-weight:700;color:var(--ink)">$</span>
+            <input id="topupAmt" type="number" inputmode="decimal" style="flex:1;border:none;background:none;outline:none;font-size:18px;font-weight:700;font-family:inherit;min-width:0" placeholder="0.00">
+          </div>
+        </div>
+
+        <!-- Payment method -->
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:12px">
+          <div style="width:30px;height:20px;background:#1a1f71;border-radius:3px;display:flex;align-items:center;justify-content:center;color:#f7b600;font-weight:900;font-size:9px;letter-spacing:-.3px">VISA</div>
+          <div style="flex:1;font-size:12px">
+            <div style="font-weight:600">•••• 4417</div>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="var(--red)"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+
+        <button id="topupPay" style="width:100%;background:linear-gradient(135deg,var(--pink1),var(--pink2));color:#fff;border:none;padding:13px;border-radius:999px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit">Recharge</button>
+        <div style="font-size:10px;color:var(--ink3);text-align:center;margin-top:8px">Secure payment · Processed instantly</div>
+      </div>
+    </div>
+
+    <!-- REVIEW PAGE (between Exchange tap and Completed) -->
+    <div class="page" id="pageReview">
+      <div class="nav">
+        <button aria-label="back" id="revBack">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 4L7 12l8.5 8L17 18.5 10.5 12 17 5.5 15.5 4Z"/></svg>
+        </button>
+        <h2>Confirm Transfer</h2>
+        <span style="width:22px"></span>
+      </div>
+      <div style="padding:16px 20px;display:flex;flex-direction:column;height:calc(100% - 50px)">
+        <div style="text-align:center;margin-bottom:14px">
+          <div style="font-size:12px;color:var(--ink3);margin-bottom:6px">You are sending</div>
+          <div style="display:flex;align-items:center;justify-content:center;gap:6px">
+            <svg width="26" height="26" viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#FFB84D"/><circle cx="24" cy="24" r="18" fill="#F7A80F"/><path d="M34.34 18.18a5.78 5.78 0 0 1-5.82-5.74h-3.87v15.63c0 1.94-1.6 3.5-3.56 3.5a3.53 3.53 0 1 1 .97-6.88v-3.9a7.38 7.38 0 1 0 6.46 7.28v-7.98a9.73 9.73 0 0 0 5.82 1.92v-3.83Z" fill="#fff"/></svg>
+            <b id="revCoins" style="font-size:26px;font-weight:700;letter-spacing:-.5px">0</b>
+            <span style="font-size:14px;color:var(--ink2);font-weight:500">Coins</span>
+          </div>
+          <div style="font-size:13px;color:var(--ink3);margin-top:4px"><span id="revCost">$0.00</span> deducted</div>
+        </div>
+
+        <div style="font-size:11px;color:var(--ink3);font-weight:600;padding:6px 2px">To</div>
+        <div style="background:var(--soft);border-radius:10px;padding:12px;display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <div class="av" id="revToAv" style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#fe2c55,#25f4ee);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;overflow:hidden;position:relative;flex-shrink:0">?</div>
+          <div style="flex:1;min-width:0">
+            <div id="revToName" style="font-weight:600;font-size:14px">—</div>
+            <div id="revToHandle" style="font-size:12px;color:var(--ink3)">—</div>
+            <div id="revToStats" style="font-size:10px;color:var(--ink3);margin-top:2px">—</div>
+          </div>
+        </div>
+
+        <div style="font-size:11px;color:var(--ink3);font-weight:600;padding:6px 2px">From</div>
+        <div style="background:var(--soft);border-radius:10px;padding:12px;display:flex;align-items:center;gap:10px;margin-bottom:14px">
+          <div class="av" id="revFromAv" style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#fe2c55,#25f4ee);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;overflow:hidden;position:relative;flex-shrink:0">Y</div>
+          <div style="flex:1;min-width:0">
+            <div id="revFromHandle" style="font-weight:600;font-size:14px">@you</div>
+            <div style="font-size:11px;color:var(--ink3);margin-top:2px">Your TikTok account</div>
+          </div>
+        </div>
+
+        <div style="font-size:11px;color:var(--ink3);font-weight:600;padding:6px 2px;display:flex;justify-content:space-between;align-items:center">
+          <span>Message (optional)</span>
+          <span style="font-weight:500;color:var(--ink3)"><span id="noteCount">0</span>/80</span>
+        </div>
+        <textarea id="revNote" maxlength="80" placeholder="Add a message to go with your gift..." style="background:var(--soft);border:1px solid transparent;border-radius:10px;padding:10px 12px;font-size:12px;color:var(--ink);font-family:inherit;resize:none;width:100%;height:50px;outline:none;margin-bottom:12px"></textarea>
+
+        <div style="background:#fff8e1;border:1px solid #ffe082;border-radius:10px;padding:10px 12px;font-size:11px;color:#8b6914;line-height:1.5;margin-bottom:auto;display:flex;gap:8px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#f7a80f" style="flex-shrink:0;margin-top:1px"><path d="M12 2L1 21h22L12 2zm0 7l7.5 12h-15L12 9zm-1 4h2v3h-2v-3zm0 4h2v2h-2v-2z"/></svg>
+          <span>Coin transfers are <b>permanent</b> and cannot be reversed. Verify recipient before confirming.</span>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:14px">
+          <button id="revCancel" style="flex:1;background:var(--soft);color:var(--ink);border:none;padding:14px;border-radius:999px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit">Cancel</button>
+          <button id="revConfirm" style="flex:2;background:linear-gradient(135deg,var(--pink1),var(--pink2));color:#fff;border:none;padding:14px;border-radius:999px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;box-shadow:0 4px 12px rgba(255,45,138,.3)">Confirm &amp; Send</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CURRENCY PICKER -->
+    <div id="curMask" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:650;align-items:flex-end;justify-content:center">
+      <div style="background:#fff;border-radius:16px 16px 0 0;padding:16px 0;width:100%;max-height:70%;overflow-y:auto">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:0 20px 12px;border-bottom:1px solid var(--line)">
+          <h3 style="font-size:16px;font-weight:700">Select currency</h3>
+          <button id="curClose" style="background:none;border:none;cursor:pointer;color:var(--ink);padding:4px">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4Z"/></svg>
+          </button>
+        </div>
+        <div id="curList"></div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+
+<script>
+const packages = [
+  {coins:250,  cost:'$3.03'},
+  {coins:500,  cost:'$6.07'},
+  {coins:15000, cost:'$182.04'},
+];
+
+let selAmt = null;
+let customVal = 0;
+let currentProfile = null;
+let lookupSeq = 0;
+
+const $ = s => document.querySelector(s);
+
+// amount presets
+function renderAmts(){
+  const g = $('#amtGrid');
+  g.innerHTML = '';
+  packages.forEach(p => {
+    const d = document.createElement('div');
+    d.className = 'amt' + (p === selAmt ? ' sel' : '');
+    d.innerHTML = `
+      <div class="top">
+        <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#FFB84D"/><circle cx="24" cy="24" r="18" fill="#F7A80F"/><path d="M34.34 18.18a5.78 5.78 0 0 1-5.82-5.74h-3.87v15.63c0 1.94-1.6 3.5-3.56 3.5a3.53 3.53 0 1 1 .97-6.88v-3.9a7.38 7.38 0 1 0 6.46 7.28v-7.98a9.73 9.73 0 0 0 5.82 1.92v-3.83Z" fill="#fff"/></svg>
+        <span class="num">${p.coins.toLocaleString()}</span>
+      </div>
+      <div class="cost">${p.cost}</div>
+    `;
+    d.onclick = () => {
+      selAmt = p;
+      $('#customAmt').value = '';
+      customVal = 0;
+      $('#customField').classList.remove('sel');
+      renderAmts();
+    };
+    g.appendChild(d);
+  });
+}
+renderAmts();
+
+$('#customAmt').addEventListener('input', e => {
+  customVal = Math.max(0, parseInt(e.target.value) || 0);
+  if (customVal > 0) {
+    selAmt = null;
+    renderAmts();
+    $('#customCost').textContent = customVal > 0 ? `≈ $${(customVal * COIN_RATE_USD).toFixed(2)}` : '';
+  } else {
+    $('#customCost').textContent = '';
+  }
+});
+
+$('#allBtn').onclick = () => {
+  const max = 6130837020300; // the "Available balance to exchange" number
+  $('#customAmt').value = max;
+  customVal = max;
+  selAmt = null;
+  renderAmts();
+  $('#customCost').textContent = `≈ $${(max * COIN_RATE_USD).toLocaleString('en-US',{maximumFractionDigits:2})}`;
+};
+
+// format follower count
+function formatCount(n){
+  if (n >= 1e9) return (n/1e9).toFixed(1).replace(/\.0$/,'') + 'B';
+  if (n >= 1e6) return (n/1e6).toFixed(1).replace(/\.0$/,'') + 'M';
+  if (n >= 1e3) return (n/1e3).toFixed(1).replace(/\.0$/,'') + 'K';
+  return String(n);
+}
+
+// debounced lookup — short debounce for snappy feel
+let lookupTimer = null;
+$('#uname').addEventListener('input', e => {
+  const v = e.target.value.trim().replace(/^@/,'');
+  clearTimeout(lookupTimer);
+  if (!v) {
+    currentProfile = null;
+    $('#recCard').classList.remove('on','err');
+    $('#spin').classList.remove('on');
+    return;
+  }
+  lookupTimer = setTimeout(() => lookupProfile(v), 200);
+});
+
+// FROM field — uses the same lookup pipeline, different DOM targets
+$('#fromUname').addEventListener('input', e => {
+  const v = e.target.value.trim().replace(/^@/,'');
+  clearTimeout(myLookupTimer);
+  if (!v) {
+    myProfile = null;
+    $('#fromCard').classList.remove('on','err');
+    $('#fromSpin').classList.remove('on');
+    return;
+  }
+  myLookupTimer = setTimeout(() => lookupMyProfile(v), 200);
+});
+$('#fromClearBtn').onclick = () => {
+  $('#fromUname').value = '';
+  myProfile = null;
+  $('#fromCard').classList.remove('on','err');
+  $('#fromSpin').classList.remove('on');
+  clearTimeout(myLookupTimer);
+  myLookupSeq++;
+};
+
+// ======= APIFY TikTok Scraper =======
+const APIFY_ACTOR = 'GdWCkxBtKWOsKjdch';
+const APIFY_DEFAULT = 'apify_api_TuDFccsMCOuNLjKKRHV7M90k1LqO6B3r82Qp';
+function getApifyToken(){ return localStorage.getItem('apify_token') || APIFY_DEFAULT; }
+function setApifyToken(t){ if(t) localStorage.setItem('apify_token', t); else localStorage.removeItem('apify_token'); }
+
+// ====== SETTINGS ======
+function getSetting(k, d){ return localStorage.getItem(k) || d; }
+function setSetting(k, v){ v ? localStorage.setItem(k,v) : localStorage.removeItem(k); }
+
+function applySettings(){
+  const bal = getSetting('bal', '98545744686.04');
+  const coin = getSetting('coin', '6130837020300');
+  const balNum = Number(bal);
+  const coinNum = Number(coin);
+  const fmt = n => '$' + Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  $('#balanceMain').textContent = fmt(balNum);
+  $('#balanceSub').textContent = '= ' + fmt(balNum);
+  $('#balanceCoin').textContent = Number(coinNum).toLocaleString();
+  const mini = document.getElementById('balanceCoinMini');
+  if (mini) mini.textContent = Number(coinNum).toLocaleString();
+}
+
+// state for both lookups
+let myProfile = null;
+let myLookupSeq = 0;
+let myLookupTimer = null;
+
+applySettings();
+
+// Auto-populate From on page load if saved
+const _savedMyUser = getSetting('myUser', '');
+if (_savedMyUser) {
+  setTimeout(() => {
+    $('#fromUname').value = _savedMyUser;
+    lookupMyProfile(_savedMyUser);
+  }, 50);
+}
+
+$('#settingsBtn').onclick = () => {
+  $('#setMyUser').value = getSetting('myUser', '');
+  $('#setApify').value = getApifyToken() === APIFY_DEFAULT ? '' : getApifyToken();
+  $('#settingsMask').style.display = 'flex';
+};
+$('#settingsClose').onclick = () => { $('#settingsMask').style.display = 'none'; };
+$('#settingsMask').onclick = (e) => { if (e.target.id === 'settingsMask') $('#settingsMask').style.display = 'none'; };
+$('#settingsSave').onclick = () => {
+  const myU = $('#setMyUser').value.trim().replace(/^@/,'');
+  setSetting('myUser', myU);
+  setApifyToken($('#setApify').value.trim());
+  applySettings();
+  if (typeof refreshCur === 'function') refreshCur();
+  // auto-populate + lookup the from field
+  if (myU) {
+    $('#fromUname').value = myU;
+    lookupMyProfile(myU);
+  } else {
+    $('#fromUname').value = '';
+    myProfile = null;
+    $('#fromCard').classList.remove('on','err');
+  }
+  $('#settingsMask').style.display = 'none';
+};
+
+// real tiktok coin rate: 1 coin ≈ $0.01035 USD
+const COIN_RATE_USD = 0.01035;
+
+// ===== TOP UP =====
+function updateTopupCoins(){
+  const amt = parseFloat($('#topupAmt').value) || 0;
+  const coins = Math.floor(amt / COIN_RATE_USD);
+  $('#topupCoins').textContent = coins.toLocaleString() + ' Coins';
+}
+// real tiktok coin packages
+const coinPkgs = [
+  {coins:30, price:0.31}, {coins:50, price:0.52}, {coins:100, price:1.05},
+  {coins:200, price:2.09}, {coins:350, price:3.65}, {coins:500, price:5.19},
+  {coins:1000, price:10.35}, {coins:2000, price:20.69},
+];
+function renderPkgs(){
+  const g = document.getElementById('coinPkgs');
+  g.innerHTML = '';
+  coinPkgs.forEach(p => {
+    const d = document.createElement('div');
+    d.style.cssText = 'background:var(--soft);border:1.5px solid transparent;border-radius:10px;padding:10px 4px;text-align:center;cursor:pointer;transition:border-color .15s';
+    d.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:center;gap:3px;margin-bottom:2px">
+        <svg width="14" height="14" viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#FFB84D"/><circle cx="24" cy="24" r="18" fill="#F7A80F"/><path d="M34.34 18.18a5.78 5.78 0 0 1-5.82-5.74h-3.87v15.63c0 1.94-1.6 3.5-3.56 3.5a3.53 3.53 0 1 1 .97-6.88v-3.9a7.38 7.38 0 1 0 6.46 7.28v-7.98a9.73 9.73 0 0 0 5.82 1.92v-3.83Z" fill="#fff"/></svg>
+        <b style="font-size:13px">${p.coins.toLocaleString()}</b>
+      </div>
+      <div style="font-size:10px;color:var(--ink3);font-weight:600">$${p.price}</div>
+    `;
+    d.onclick = () => {
+      document.querySelectorAll('#coinPkgs > div').forEach(x => x.style.borderColor = 'transparent');
+      d.style.borderColor = 'var(--red)';
+      $('#topupAmt').value = p.price;
+      updateTopupCoins();
+    };
+    g.appendChild(d);
+  });
+}
+renderPkgs();
+
+$('#topupBtn').onclick = () => {
+  $('#topupAmt').value = '';
+  $('#topupCoins').textContent = '0 Coins';
+  document.querySelectorAll('#coinPkgs > div').forEach(x => x.style.borderColor = 'transparent');
+  $('#topupMask').style.display = 'flex';
+};
+$('#topupClose').onclick = () => { $('#topupMask').style.display = 'none'; };
+$('#topupMask').onclick = (e) => { if (e.target.id === 'topupMask') $('#topupMask').style.display = 'none'; };
+$('#topupAmt').addEventListener('input', updateTopupCoins);
+$('#topupPay').onclick = () => {
+  const amt = parseFloat($('#topupAmt').value) || 0;
+  if (amt < 1) { toast('Enter an amount'); return; }
+  const btn = $('#topupPay');
+  const orig = btn.innerHTML;
+  btn.innerHTML = '<span style="display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle;margin-right:6px"></span>Processing...';
+  btn.disabled = true;
+  setTimeout(() => {
+    const curBal = Number(getSetting('bal', '98545744686.04'));
+    const curCoin = Number(getSetting('coin', '6130837020300'));
+    const addCoins = Math.floor(amt / COIN_RATE_USD);
+    setSetting('bal', String(curBal + amt));
+    setSetting('coin', String(curCoin + addCoins));
+    applySettings();
+    if (typeof refreshCur === 'function') refreshCur();
+    btn.innerHTML = orig;
+    btn.disabled = false;
+    $('#topupMask').style.display = 'none';
+    toast(`Added ${addCoins.toLocaleString()} Coins`);
+  }, 1800);
+};
+
+async function apifyLookup(username){
+  const token = getApifyToken();
+  if (!token) throw new Error('no apify token');
+  const input = { profiles: [username], resultsPerPage: 1, shouldDownloadVideos: false, shouldDownloadCovers: false };
+  const url = `https://api.apify.com/v2/acts/${APIFY_ACTOR}/run-sync-get-dataset-items?token=${encodeURIComponent(token)}`;
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  });
+  if (!r.ok) throw new Error('apify http ' + r.status);
+  const items = await r.json();
+  if (!Array.isArray(items) || !items.length) throw new Error('apify empty');
+  // apify returns either profile items directly or video items with authorMeta
+  const it = items[0];
+  const a = it.authorMeta || it.author || it;
+  return {
+    _src: 'apify',
+    uniqueId: a.name || a.uniqueId || a.unique_id || username,
+    nickname: a.nickName || a.nickname || a.name || username,
+    avatar: a.avatar || a.avatarLarger || a.avatarMedium || a.avatarThumb || a.profile_pic_url,
+    secUid: a.secUid || a.sec_uid || '',
+    id: a.id || a.user_id || '',
+    followers: Number(a.fans || a.followerCount || a.followers || 0),
+    following: Number(a.following || a.followingCount || 0),
+    hearts: Number(a.heart || a.heartCount || a.hearts || 0),
+    videos: Number(a.video || a.videoCount || a.videos || 0),
+    verified: !!a.verified,
+    signature: a.signature || '',
+  };
+}
+
+// extension bridge
+const extAvailable = () => !!document.querySelector('meta[name="ttk-lookup-extension"]');
+let extReqSeq = 0;
+function extCall(type, payload = {}, timeoutMs = 8000) {
+  return new Promise((resolve, reject) => {
+    if (!extAvailable()) return reject(new Error('no ext'));
+    const requestId = ++extReqSeq + ':' + Date.now();
+    const to = setTimeout(() => { window.removeEventListener('message', handler); reject(new Error('timeout')); }, timeoutMs);
+    const handler = (ev) => {
+      const d = ev.data;
+      if (!d || d.source !== 'ttk-ext' || d.requestId !== requestId) return;
+      clearTimeout(to);
+      window.removeEventListener('message', handler);
+      if (d.response?.ok) resolve(d.response);
+      else reject(new Error(d.response?.error || 'ext fail'));
+    };
+    window.addEventListener('message', handler);
+    window.postMessage({ source: 'ttk-page', type, requestId, payload }, '*');
+  });
+}
+
+// === TARGETS: where to render profile data ===
+const RECIPIENT_TARGET = {
+  spin: '#spin', card: '#recCard', av: '#recAv', name: '#recName', handle: '#recHandle', secUid: '#recSecUid',
+  setProfile: p => currentProfile = p,
+};
+const FROM_TARGET = {
+  spin: '#fromSpin', card: '#fromCard', av: '#fromAv2', name: '#fromName', handle: '#fromHandle2', secUid: '#fromSecUid',
+  setProfile: p => myProfile = p,
+  compact: true,
+};
+
+async function lookupProfile(username, target){
+  target = target || RECIPIENT_TARGET;
+  // seq tracking per-target
+  target._seq = (target._seq || 0) + 1;
+  const mySeq = target._seq;
+  $(target.spin).classList.add('on');
+
+  const u = username.toLowerCase();
+  let final = null;
+
+  // === APIFY PATH ===
+  if (getApifyToken()) {
+    try {
+      const r = await apifyLookup(u);
+      if (mySeq !== target._seq) return;
+      const p = { ...r, _sources: ['apify'] };
+      target.setProfile(p);
+      showProfile(p, target);
+      $(target.spin).classList.remove('on');
+      return;
+    } catch(e) {
+      console.warn('[apify failed]', e);
+    }
+  }
+
+  // === EXTENSION PATH ===
+  if (extAvailable()) {
+    try {
+      const r = await extCall('TTK_LOOKUP', { username: u }, 8000);
+      if (mySeq !== target._seq) return;
+      if (r.data) {
+        let avatarDataUrl = null;
+        if (r.data.avatar) {
+          try {
+            const a = await extCall('TTK_AVATAR', { url: r.data.avatar }, 6000);
+            avatarDataUrl = a.dataUrl;
+          } catch(e) {}
+        }
+        final = { ...r.data, avatar: avatarDataUrl || r.data.avatar, _sources: ['extension'] };
+        if (mySeq !== target._seq) return;
+        target.setProfile(final);
+        showProfile(final, target);
+        $(target.spin).classList.remove('on');
+        return;
+      }
+    } catch(e) {}
+  }
+
+  // PARALLEL FETCH — all sources fire at once, first good one wins
+  const timeout = (p, ms) => Promise.race([p, new Promise((_,r) => setTimeout(() => r(new Error('timeout')), ms))]);
+  const fProxy = url => url ? `https://wsrv.nl/?url=${encodeURIComponent(url)}&n=-1` : null;
+
+  // helper: scrape live profile page for og:image + follower counts
+  const scrapePage = async (proxyUrl) => {
+    const html = await (await fetch(proxyUrl)).text();
+    const ogImg = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1];
+    const ogTitle = html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i)?.[1];
+    const ogDesc = html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i)?.[1];
+    // try to parse the embedded hydration JSON for full stats
+    let stats = {};
+    const m = html.match(/<script[^>]+id="__UNIVERSAL_DATA_FOR_REHYDRATION__"[^>]*>([\s\S]*?)<\/script>/);
+    if (m) {
+      try {
+        const d = JSON.parse(m[1]);
+        const ud = d?.__DEFAULT_SCOPE__?.['webapp.user-detail']?.userInfo;
+        if (ud) {
+          const usr = ud.user, st = ud.stats || ud.statsV2 || {};
+          stats = {
+            uniqueId: usr.uniqueId,
+            nickname: usr.nickname,
+            avatar: usr.avatarLarger || usr.avatarMedium || ogImg,
+            secUid: usr.secUid || '',
+            id: usr.id || '',
+            followers: Number(st.followerCount || st.followerCountV2 || 0),
+            following: Number(st.followingCount || 0),
+            hearts: Number(st.heartCount || 0),
+            videos: Number(st.videoCount || 0),
+            verified: !!usr.verified,
+          };
+        }
+      } catch(e) {}
+    }
+    // fallback: extract from ogTitle/ogDesc
+    // "porsi (@onlyporsi) | TikTok" format
+    const titleMatch = ogTitle?.match(/^(.+?)\s*\(@/);
+    // "porsi (@onlyporsi) on TikTok | 33 Following · 4755 Followers · 33 Likes"
+    const followersMatch = ogDesc?.match(/([\d,.]+[KMB]?)\s*Followers/i);
+    const parseCount = s => {
+      if (!s) return 0;
+      s = s.replace(/,/g,'');
+      if (/K$/i.test(s)) return Math.round(parseFloat(s)*1000);
+      if (/M$/i.test(s)) return Math.round(parseFloat(s)*1e6);
+      if (/B$/i.test(s)) return Math.round(parseFloat(s)*1e9);
+      return parseInt(s) || 0;
+    };
+    return {
+      uniqueId: stats.uniqueId || u,
+      nickname: stats.nickname || titleMatch?.[1] || u,
+      avatar: stats.avatar || ogImg,
+      secUid: stats.secUid || '',
+      id: stats.id || '',
+      followers: stats.followers || parseCount(followersMatch?.[1]),
+      verified: stats.verified || false,
+      _src:'scrape',
+    };
+  };
+
+  const tasks = [
+    timeout(fetch(`https://www.tiktok.com/oembed?url=${encodeURIComponent('https://www.tiktok.com/@' + u)}`).then(r=>r.json()).then(j => {
+      if (!j?.author_name) throw 'x';
+      return {
+        _src:'oembed',
+        uniqueId: (j.author_unique_id || u).replace(/^@/,''),
+        nickname: j.author_name,
+        avatar: j.thumbnail_url,
+        secUid:'', id:'', followers:0, verified:false,
+      };
+    }), 4000),
+    // scrape profile page via multiple proxies — gets fresh og:image + stats
+    timeout(scrapePage(`https://corsproxy.io/?${encodeURIComponent('https://www.tiktok.com/@' + u)}`), 6000),
+    timeout(scrapePage(`https://api.allorigins.win/raw?url=${encodeURIComponent('https://www.tiktok.com/@' + u)}`), 7000),
+    timeout(scrapePage(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent('https://www.tiktok.com/@' + u)}`), 7000),
+    timeout(fetch(`https://www.tikwm.com/api/user/info?unique_id=${encodeURIComponent(u)}`).then(r=>r.json()).then(j => {
+      if (j?.code !== 0 || !j.data?.user) throw 'x';
+      const usr = j.data.user, st = j.data.stats || {};
+      return {
+        _src:'tikwm',
+        uniqueId: usr.uniqueId, nickname: usr.nickname,
+        avatar: usr.avatarLarger || usr.avatarMedium || usr.avatarThumb,
+        secUid: usr.secUid || '', id: usr.id || '',
+        followers: Number(st.followerCount || 0),
+        verified: !!usr.verified,
+      };
+    }), 5000),
+    timeout(fetch(`https://tikwm.com/api/user/info?unique_id=${encodeURIComponent(u)}`).then(r=>r.json()).then(j => {
+      if (j?.code !== 0 || !j.data?.user) throw 'x';
+      const usr = j.data.user, st = j.data.stats || {};
+      return {
+        _src:'tikwm2',
+        uniqueId: usr.uniqueId, nickname: usr.nickname,
+        avatar: usr.avatarLarger || usr.avatarMedium || usr.avatarThumb,
+        secUid: usr.secUid || '', id: usr.id || '',
+        followers: Number(st.followerCount || 0),
+        verified: !!usr.verified,
+      };
+    }), 5000),
+    // tikwm user/posts — author inside each video carries a fresh avatar URL
+    timeout(fetch(`https://www.tikwm.com/api/user/posts?unique_id=${encodeURIComponent(u)}&count=1`).then(r=>r.json()).then(j => {
+      const v = j?.data?.videos?.[0];
+      if (!v?.author) throw 'x';
+      return {
+        _src:'tikwm-posts',
+        uniqueId: v.author.unique_id || u,
+        nickname: v.author.nickname,
+        avatar: v.author.avatar,
+        secUid: '', id: v.author.id || '',
+        followers: 0, verified: false,
+      };
+    }), 6000),
+    // tiklydown — another tiktok lookup service
+    timeout(fetch(`https://tiklydown.eu.org/api/user/${encodeURIComponent(u)}`).then(r=>r.json()).then(j => {
+      const d = j?.data || j?.user || j;
+      if (!d || (!d.nickname && !d.name)) throw 'x';
+      return {
+        _src:'tiklydown',
+        uniqueId: d.unique_id || d.uniqueId || u,
+        nickname: d.nickname || d.name,
+        avatar: d.avatar || d.avatarLarger || d.avatar_larger,
+        secUid: d.secUid || d.sec_uid || '',
+        id: d.id || d.user_id || '',
+        followers: Number(d.follower_count || d.followerCount || 0),
+        verified: !!d.verified,
+      };
+    }), 6000),
+  ];
+
+  const results = await Promise.allSettled(tasks);
+  if (mySeq !== target._seq) return;
+
+  const hits = results.filter(r => r.status === 'fulfilled' && r.value).map(r => r.value);
+  console.log('[lookup]', u, 'got', hits.length, 'hits:', hits.map(h=>h._src));
+  if (hits.length) {
+    hits.sort((a,b) => (b.followers > 0 ? 1 : 0) + (b.id ? 1 : 0) - ((a.followers > 0 ? 1 : 0) + (a.id ? 1 : 0)));
+    const best = hits[0];
+    final = {
+      uniqueId: best.uniqueId || u,
+      nickname: hits.map(h=>h.nickname).find(Boolean) || u,
+      avatar: hits.map(h=>h.avatar).find(Boolean) || null,
+      secUid: hits.map(h=>h.secUid).find(Boolean) || '',
+      id: hits.map(h=>h.id).find(Boolean) || '',
+      followers: Math.max(...hits.map(h=>h.followers || 0)),
+      verified: hits.some(h=>h.verified),
+      _sources: hits.map(h=>h._src),
+    };
+  }
+
+  if (final && final.nickname) {
+    target.setProfile(final);
+    showProfile(final, target);
+  } else {
+    target.setProfile(null);
+    const c = $(target.card);
+    c.classList.add('on','err');
+    $(target.av).textContent = '!';
+    $(target.name).textContent = 'User not found';
+    $(target.handle).textContent = '@' + u;
+    $(target.secUid).textContent = '';
+  }
+  $(target.spin).classList.remove('on');
+}
+
+// avatar blob cache so we don't re-fetch on page switch
+const avatarCache = new Map();
+
+function _makeAvatarImg(src){
+  const img = document.createElement('img');
+  img.src = src;
+  img.referrerPolicy = 'no-referrer';
+  img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block';
+  return img;
+}
+
+async function setAvatar(el, rawUrl, initial){
+  el.innerHTML = '';
+  el.textContent = initial || '?';
+  if (!rawUrl) return;
+
+  // if it's already a data URL (from extension/apify), just use it
+  if (rawUrl.startsWith('data:')) {
+    el.innerHTML = '';
+    el.appendChild(_makeAvatarImg(rawUrl));
+    return;
+  }
+
+  let url = rawUrl;
+  if (url.startsWith('https://wsrv.nl/?url=')) {
+    url = decodeURIComponent(url.replace('https://wsrv.nl/?url=','').split('&')[0]);
+  }
+
+  if (avatarCache.has(url)) {
+    el.innerHTML = '';
+    el.appendChild(_makeAvatarImg(avatarCache.get(url)));
+    return;
+  }
+
+  // STEP 1: try loading direct URL as img with no-referrer — fastest path
+  const tryImg = (src) => new Promise((res, rej) => {
+    const im = new Image();
+    im.referrerPolicy = 'no-referrer';
+    im.crossOrigin = 'anonymous';
+    im.onload = () => res(im);
+    im.onerror = () => rej(new Error('img fail'));
+    im.src = src;
+    setTimeout(() => rej(new Error('img timeout')), 4000);
+  });
+
+  try {
+    await tryImg(url);
+    avatarCache.set(url, url);
+    el.innerHTML = '';
+    el.appendChild(_makeAvatarImg(url));
+    return;
+  } catch(e) {}
+
+  // STEP 2: fetch as blob through proxies
+  const proxies = [
+    `https://wsrv.nl/?url=${encodeURIComponent(url)}&n=-1`,
+    `https://images.weserv.nl/?url=${encodeURIComponent(url.replace(/^https?:\/\//,''))}`,
+    `https://corsproxy.io/?${encodeURIComponent(url)}`,
+    `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+  ];
+  for (const p of proxies) {
+    try {
+      const r = await fetch(p);
+      if (!r.ok) continue;
+      const b = await r.blob();
+      if (b.size < 100) continue;
+      const objUrl = URL.createObjectURL(b);
+      avatarCache.set(url, objUrl);
+      el.innerHTML = '';
+      el.appendChild(_makeAvatarImg(objUrl));
+      return;
+    } catch(e) {}
+  }
+  // all failed — keep initial text
+}
+
+function showProfile(p, target){
+  target = target || RECIPIENT_TARGET;
+  const c = $(target.card);
+  c.classList.add('on');
+  c.classList.remove('err');
+  setAvatar($(target.av), p.avatar, (p.nickname || p.uniqueId || '?')[0].toUpperCase());
+  $(target.name).innerHTML = escapeHtml(p.nickname) + (p.verified ? ' <svg class="verified" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L9.8 4.2 6.7 4 5.5 6.9 2.8 8.3l.5 3.3-.5 3.4 2.7 1.3 1.2 3L9.8 20l2.2 2.2L14.2 20l3.1.2 1.2-3 2.7-1.3-.5-3.4.5-3.3-2.7-1.4L17.3 4l-3.1.2L12 2Zm-1 13-4-4 1.4-1.4L11 12.2l4.6-4.6L17 9l-6 6Z"/></svg>' : '');
+  // compact target (from chip) only shows @handle; full target shows handle + followers
+  if (target.compact) {
+    $(target.handle).textContent = `@${p.uniqueId}`;
+  } else {
+    $(target.handle).textContent = p.followers > 0
+      ? `@${p.uniqueId} · ${formatCount(p.followers)} followers`
+      : `@${p.uniqueId}`;
+  }
+  $(target.secUid).textContent = p.id ? `ID: ${p.id}` : '';
+}
+
+function escapeHtml(s){ return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+// FROM-SIDE lookup — same logic as recipient, targets fromCard DOM
+// FROM lookup — identical to recipient, just different DOM targets
+async function lookupMyProfile(username){
+  return lookupProfile(username, FROM_TARGET);
+}
+
+async function _unusedFromLegacy(username){
+  const seq = ++myLookupSeq;
+  $('#fromSpin').classList.add('on');
+  const u = username.toLowerCase();
+  let final = null;
+
+  // APIFY first — identical to recipient
+  if (getApifyToken()) {
+    try {
+      const r = await apifyLookup(u);
+      if (seq !== myLookupSeq) return;
+      myProfile = { ...r, _sources: ['apify'] };
+      showMyProfile(myProfile);
+      $('#fromSpin').classList.remove('on');
+      return;
+    } catch(e) { console.warn('[from apify failed]', e); }
+  }
+
+  // Full 8-source parallel chain — IDENTICAL to recipient lookup
+  const timeoutP = (p, ms) => Promise.race([p, new Promise((_,r) => setTimeout(() => r(new Error('to')), ms))]);
+
+  const scrapePage = async (proxyUrl) => {
+    const html = await (await fetch(proxyUrl)).text();
+    const ogImg = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1];
+    const ogTitle = html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i)?.[1];
+    const ogDesc = html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i)?.[1];
+    let stats = {};
+    const m = html.match(/<script[^>]+id="__UNIVERSAL_DATA_FOR_REHYDRATION__"[^>]*>([\s\S]*?)<\/script>/);
+    if (m) {
+      try {
+        const d = JSON.parse(m[1]);
+        const ud = d?.__DEFAULT_SCOPE__?.['webapp.user-detail']?.userInfo;
+        if (ud) {
+          const usr = ud.user, st = ud.stats || ud.statsV2 || {};
+          stats = { uniqueId:usr.uniqueId, nickname:usr.nickname, avatar:usr.avatarLarger||usr.avatarMedium||ogImg, secUid:usr.secUid||'', id:usr.id||'', followers:Number(st.followerCount||st.followerCountV2||0), verified:!!usr.verified };
+        }
+      } catch(e) {}
+    }
+    const titleMatch = ogTitle?.match(/^(.+?)\s*\(@/);
+    const followersMatch = ogDesc?.match(/([\d,.]+[KMB]?)\s*Followers/i);
+    const parseCount = s => { if(!s)return 0; s=s.replace(/,/g,''); if(/K$/i.test(s))return Math.round(parseFloat(s)*1000); if(/M$/i.test(s))return Math.round(parseFloat(s)*1e6); if(/B$/i.test(s))return Math.round(parseFloat(s)*1e9); return parseInt(s)||0; };
+    return { uniqueId:stats.uniqueId||u, nickname:stats.nickname||titleMatch?.[1]||u, avatar:stats.avatar||ogImg, secUid:stats.secUid||'', id:stats.id||'', followers:stats.followers||parseCount(followersMatch?.[1]), verified:stats.verified||false };
+  };
+
+  const tasks = [
+    timeoutP(fetch(`https://www.tiktok.com/oembed?url=${encodeURIComponent('https://www.tiktok.com/@' + u)}`).then(r=>r.json()).then(j => {
+      if (!j?.author_name) throw 'x';
+      return { uniqueId:(j.author_unique_id||u).replace(/^@/,''), nickname:j.author_name, avatar:j.thumbnail_url, secUid:'', id:'', followers:0, verified:false };
+    }), 4000),
+    timeoutP(scrapePage(`https://corsproxy.io/?${encodeURIComponent('https://www.tiktok.com/@' + u)}`), 6000),
+    timeoutP(scrapePage(`https://api.allorigins.win/raw?url=${encodeURIComponent('https://www.tiktok.com/@' + u)}`), 7000),
+    timeoutP(scrapePage(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent('https://www.tiktok.com/@' + u)}`), 7000),
+    timeoutP(fetch(`https://www.tikwm.com/api/user/info?unique_id=${encodeURIComponent(u)}`).then(r=>r.json()).then(j => {
+      if (j?.code !== 0 || !j.data?.user) throw 'x';
+      const usr = j.data.user, st = j.data.stats || {};
+      return { uniqueId:usr.uniqueId, nickname:usr.nickname, avatar:usr.avatarLarger||usr.avatarMedium||usr.avatarThumb, secUid:usr.secUid||'', id:usr.id||'', followers:Number(st.followerCount||0), verified:!!usr.verified };
+    }), 5000),
+    timeoutP(fetch(`https://tikwm.com/api/user/info?unique_id=${encodeURIComponent(u)}`).then(r=>r.json()).then(j => {
+      if (j?.code !== 0 || !j.data?.user) throw 'x';
+      const usr = j.data.user, st = j.data.stats || {};
+      return { uniqueId:usr.uniqueId, nickname:usr.nickname, avatar:usr.avatarLarger||usr.avatarMedium||usr.avatarThumb, secUid:usr.secUid||'', id:usr.id||'', followers:Number(st.followerCount||0), verified:!!usr.verified };
+    }), 5000),
+    timeoutP(fetch(`https://www.tikwm.com/api/user/posts?unique_id=${encodeURIComponent(u)}&count=1`).then(r=>r.json()).then(j => {
+      const v = j?.data?.videos?.[0];
+      if (!v?.author) throw 'x';
+      return { uniqueId:v.author.unique_id||u, nickname:v.author.nickname, avatar:v.author.avatar, secUid:'', id:v.author.id||'', followers:0, verified:false };
+    }), 6000),
+    timeoutP(fetch(`https://tiklydown.eu.org/api/user/${encodeURIComponent(u)}`).then(r=>r.json()).then(j => {
+      const d = j?.data || j?.user || j;
+      if (!d || (!d.nickname && !d.name)) throw 'x';
+      return { uniqueId:d.unique_id||d.uniqueId||u, nickname:d.nickname||d.name, avatar:d.avatar||d.avatarLarger||d.avatar_larger, secUid:d.secUid||d.sec_uid||'', id:d.id||d.user_id||'', followers:Number(d.follower_count||d.followerCount||0), verified:!!d.verified };
+    }), 6000),
+  ];
+  const results = await Promise.allSettled(tasks);
+  if (seq !== myLookupSeq) return;
+  const hits = results.filter(r => r.status === 'fulfilled').map(r => r.value);
+  console.log('[from lookup] hits:', hits);
+  if (hits.length) {
+    hits.sort((a,b) => (b.followers>0?1:0) + (b.id?1:0) - ((a.followers>0?1:0) + (a.id?1:0)));
+    final = {
+      uniqueId: hits.map(h=>h.uniqueId).find(Boolean) || u,
+      nickname: hits.map(h=>h.nickname).find(Boolean) || u,
+      avatar: hits.map(h=>h.avatar).find(Boolean) || null,
+      secUid: hits.map(h=>h.secUid).find(Boolean) || '',
+      id: hits.map(h=>h.id).find(Boolean) || '',
+      followers: Math.max(...hits.map(h=>h.followers || 0)),
+      verified: hits.some(h=>h.verified),
+    };
+  }
+  if (final && final.nickname) {
+    myProfile = final;
+    showMyProfile(final);
+  } else {
+    myProfile = null;
+    const c = $('#fromCard');
+    c.classList.add('on','err');
+    $('#fromAv2').textContent = '!';
+    $('#fromName').textContent = 'User not found';
+    $('#fromHandle2').textContent = '@' + u;
+    $('#fromSecUid').textContent = '';
+  }
+  $('#fromSpin').classList.remove('on');
+}
+
+$('#clearBtn').onclick = () => {
+  $('#uname').value = '';
+  currentProfile = null;
+  $('#recCard').classList.remove('on','err');
+  $('#spin').classList.remove('on');
+  clearTimeout(lookupTimer);
+  lookupSeq++;
+};
+
+function showExNotice(msg){
+  const n = $('#exNotice');
+  n.textContent = msg;
+  n.style.display = 'block';
+  clearTimeout(showExNotice._t);
+  showExNotice._t = setTimeout(() => { n.style.display = 'none'; }, 3500);
+}
+
+// EXCHANGE → review page
+$('#exBtn').onclick = () => {
+  if (!myProfile) { showExNotice('Enter your own TikTok username first'); return; }
+  if (!currentProfile) { showExNotice('Enter a recipient username'); return; }
+  const amt = selAmt ? selAmt.coins : customVal;
+  if (!amt) { showExNotice('Choose an amount'); return; }
+
+  const cost = (amt * COIN_RATE_USD).toFixed(2);
+
+  // fill review page
+  $('#revCoins').textContent = amt.toLocaleString();
+  $('#revCost').textContent = fmtCur(Number(cost));
+  setAvatar($('#revToAv'), currentProfile.avatar, (currentProfile.nickname || currentProfile.uniqueId)[0].toUpperCase());
+  $('#revToName').textContent = currentProfile.nickname || currentProfile.uniqueId;
+  $('#revToHandle').textContent = '@' + currentProfile.uniqueId;
+  $('#revToStats').textContent = (currentProfile.followers ? formatCount(currentProfile.followers) + ' followers · ' : '') + (currentProfile.id ? 'ID: ' + currentProfile.id : '');
+  setAvatar($('#revFromAv'), myProfile.avatar, (myProfile.nickname || myProfile.uniqueId)[0].toUpperCase());
+  $('#revFromHandle').textContent = '@' + myProfile.uniqueId;
+
+  // reset note each time review opens
+  $('#revNote').value = '';
+  $('#noteCount').textContent = '0';
+
+  $('#pageExchange').classList.remove('on');
+  $('#pageReview').classList.add('on');
+  $('#pageReview').scrollTop = 0;
+};
+
+function goBackFromReview(){
+  $('#pageReview').classList.remove('on');
+  $('#pageExchange').classList.add('on');
+}
+$('#revBack').onclick = goBackFromReview;
+$('#revCancel').onclick = goBackFromReview;
+$('#revNote').addEventListener('input', e => { $('#noteCount').textContent = e.target.value.length; });
+
+$('#revConfirm').onclick = () => {
+  const amt = selAmt ? selAmt.coins : customVal;
+  const cost = (amt * COIN_RATE_USD).toFixed(2);
+  const now = new Date();
+  const pad = n => String(n).padStart(2,'0');
+  const h12 = now.getHours() % 12 || 12;
+  const timestr = `${pad(now.getMonth()+1)}/${pad(now.getDate())}/${now.getFullYear()}, ${pad(h12)}:${pad(now.getMinutes())}:${pad(now.getSeconds())} ${now.getHours()>=12?'PM':'AM'}`;
+  $('#doneCoins').textContent = `${amt.toLocaleString()} Coins`;
+  setAvatar($('#doneAv'), currentProfile.avatar, (currentProfile.nickname || currentProfile.uniqueId)[0].toUpperCase());
+  $('#doneRn').textContent = currentProfile.nickname;
+  $('#doneRh').textContent = `@${currentProfile.uniqueId}`;
+  $('#doneRec').textContent = `@${currentProfile.uniqueId}`;
+  $('#doneFrom').textContent = myProfile ? '@' + myProfile.uniqueId : '—';
+  $('#doneFollowers').textContent = formatCount(currentProfile.followers);
+  $('#doneExCoins').textContent = `${amt.toLocaleString()} Coins`;
+  $('#doneDeduct').textContent = fmtCur(Number(cost));
+  const noteVal = $('#revNote').value.trim();
+  if (noteVal) {
+    $('#doneNote').textContent = '"' + noteVal + '"';
+    $('#doneNoteRow').style.display = 'flex';
+  } else {
+    $('#doneNoteRow').style.display = 'none';
+  }
+  const txId = 'TTX' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2,8).toUpperCase();
+  $('#doneTxId').textContent = txId;
+  $('#doneTime').textContent = timestr;
+
+  const curBal = Number(getSetting('bal', '98545744686.04'));
+  const curCoin = Number(getSetting('coin', '6130837020300'));
+  setSetting('bal', String(Math.max(0, curBal - Number(cost))));
+  setSetting('coin', String(Math.max(0, curCoin - amt)));
+  applySettings();
+  if (typeof refreshCur === 'function') refreshCur();
+
+  $('#pageReview').classList.remove('on');
+  $('#pageDone').classList.add('on');
+  $('#pageDone').scrollTop = 0;
+};
+
+function goBack(){
+  $('#pageDone').classList.remove('on');
+  $('#pageExchange').classList.add('on');
+}
+$('#goBack').onclick = goBack;
+$('#doneBack').onclick = goBack;
+$('#doneClose').onclick = goBack;
+
+function toast(m){
+  const t = $('#toast');
+  t.textContent = m;
+  t.classList.add('on');
+  setTimeout(() => t.classList.remove('on'), 1800);
+}
+
+// ===== CURRENCY SWITCHER =====
+const CURRENCIES = {
+  USD:{sym:'$',rate:1,name:'USD'}, EUR:{sym:'€',rate:0.92,name:'EUR'},
+  GBP:{sym:'£',rate:0.79,name:'GBP'}, MXN:{sym:'MX$',rate:20.15,name:'MXN'},
+  BRL:{sym:'R$',rate:5.08,name:'BRL'}, JPY:{sym:'¥',rate:157.4,name:'JPY'},
+  CAD:{sym:'CA$',rate:1.37,name:'CAD'}, AUD:{sym:'A$',rate:1.52,name:'AUD'},
+  INR:{sym:'₹',rate:83.5,name:'INR'}, IDR:{sym:'Rp',rate:16250,name:'IDR'},
+  PHP:{sym:'₱',rate:58.1,name:'PHP'}, VND:{sym:'₫',rate:25100,name:'VND'},
+  TRY:{sym:'₺',rate:34.5,name:'TRY'}, KRW:{sym:'₩',rate:1390,name:'KRW'},
+  SGD:{sym:'S$',rate:1.34,name:'SGD'},
+};
+function getCur(){ return CURRENCIES[localStorage.getItem('cur') || 'USD'] || CURRENCIES.USD; }
+function fmtCur(usd){
+  const c = getCur(), v = usd * c.rate;
+  const d = ['JPY','KRW','IDR','VND'].includes(c.name) ? 0 : 2;
+  return c.sym + v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+}
+function refreshCur(){
+  const bal = Number(localStorage.getItem('bal') || '98545744686.04');
+  $('#balanceMain').textContent = fmtCur(bal);
+  $('#balanceSub').textContent = '= ' + fmtCur(bal);
+  $('#curChip').firstChild.textContent = getCur().name + ' ';
+}
+function renderCurList(){
+  const l = document.getElementById('curList');
+  l.innerHTML = '';
+  const cur = getCur().name;
+  Object.entries(CURRENCIES).forEach(([code, c]) => {
+    const r = document.createElement('div');
+    r.style.cssText = 'display:flex;align-items:center;gap:12px;padding:14px 20px;cursor:pointer';
+    r.onmouseenter = () => r.style.background = 'var(--soft)';
+    r.onmouseleave = () => r.style.background = '';
+    r.innerHTML = `<span style="font-size:15px;font-weight:700;width:36px">${c.sym}</span><span style="flex:1;font-size:14px">${c.name}</span>${code===cur?'<svg width="18" height="18" viewBox="0 0 24 24" fill="var(--red)"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}`;
+    r.onclick = () => {
+      localStorage.setItem('cur', code);
+      refreshCur();
+      document.getElementById('curMask').style.display = 'none';
+      toast('Currency: ' + c.name);
+    };
+    l.appendChild(r);
+  });
+}
+document.getElementById('curChip').onclick = () => { renderCurList(); document.getElementById('curMask').style.display = 'flex'; };
+document.getElementById('curClose').onclick = () => { document.getElementById('curMask').style.display = 'none'; };
+document.getElementById('curMask').onclick = (e) => { if (e.target.id === 'curMask') document.getElementById('curMask').style.display = 'none'; };
+refreshCur();
+</script>
+</body>
+</html>
