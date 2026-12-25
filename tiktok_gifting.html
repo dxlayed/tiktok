@@ -62,6 +62,20 @@
   .page{position:absolute;inset:50px 0 0 0;overflow-y:auto;background:#fff;display:none}
   .page.on{display:block}
 
+  /* ===== mobile full-screen: drop phone frame + fake status bar ===== */
+  @media (max-width:640px){
+    html,body{overflow:auto}
+    body{background:#fff;padding:0;display:block;align-items:stretch;justify-content:stretch}
+    .phone{
+      width:100vw;height:100vh;height:100dvh;
+      border-radius:0;padding:0;box-shadow:none;background:#fff;
+    }
+    .phone::before{display:none}
+    .screen{border-radius:0;height:100%}
+    .sbar{display:none}
+    .page{inset:0}
+  }
+
   /* ===== EXCHANGE PAGE — compact ===== */
   .ex-top{text-align:center;padding:4px 20px 10px}
   .ex-top h3{font-size:11px;color:var(--ink2);font-weight:500;margin-bottom:4px}
