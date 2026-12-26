@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <title>TikTok Transfer</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   :root{
     --ink:#161823; --ink2:rgba(22,24,35,.75); --ink3:rgba(22,24,35,.5);
     --line:rgba(22,24,35,.08); --soft:#f6f6f6;
@@ -13,28 +13,20 @@
     --green:#22c55e;
   }
   html,body{
-    height:100%;background:#000;color:var(--ink);
+    height:100%;background:#fff;color:var(--ink);
     font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Segoe UI',Roboto,sans-serif;
-    overflow:hidden;
+    overflow:hidden;position:fixed;width:100%;
   }
-  body{
-    background:linear-gradient(135deg,#1a0820,#0a0510);
-    display:flex;align-items:center;justify-content:center;padding:20px;
-  }
+  body{background:#fff;padding:0;display:block}
 
-  /* phone frame */
+  /* phone frame — stripped: fullscreen, no border, no padding, no black anywhere */
   .phone{
-    width:min(380px,100vw);
-    height:min(780px,95vh);
-    background:#000;
-    border-radius:52px;
-    padding:10px;
-    position:relative;
-    box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 2px #2a2a2a;
+    width:100vw;height:100vh;height:100dvh;
+    background:#fff;border-radius:0;padding:0;position:relative;box-shadow:none;
   }
   .phone::before{display:none}
   .screen{
-    width:100%;height:100%;background:#fff;border-radius:42px;
+    width:100%;height:100%;background:#fff;border-radius:0;
     overflow:hidden;position:relative;
   }
 
@@ -262,7 +254,10 @@
   .ex-btn:disabled{background:#e0e0e0;color:#999;box-shadow:none;cursor:not-allowed}
 
   /* ===== COMPLETED PAGE ===== */
-  .done-screen{padding:20px;text-align:center;height:100%;display:flex;flex-direction:column;overflow-y:auto}
+  .done-screen{padding:16px 20px 16px;text-align:center;height:calc(100% - 50px);display:flex;flex-direction:column;overflow:hidden}
+  .done-screen > .receipt,
+  .done-screen > div:nth-last-child(2){flex:1 1 auto;overflow-y:auto;min-height:0}
+  .done-screen .back-btn{flex-shrink:0;margin-top:10px}
   .done-check{
     width:72px;height:72px;border-radius:50%;background:var(--green);
     display:flex;align-items:center;justify-content:center;margin:16px auto 16px;
@@ -304,14 +299,8 @@
   }
   .back-btn:active{opacity:.9}
 
-  /* toast */
-  .toast{
-    position:absolute;top:70px;left:50%;transform:translateX(-50%) translateY(-120%);
-    background:rgba(0,0,0,.85);color:#fff;padding:10px 18px;border-radius:999px;
-    font-weight:500;z-index:2100;transition:transform .3s;
-    font-size:13px;white-space:nowrap;
-  }
-  .toast.on{transform:translateX(-50%) translateY(0)}
+  /* toast — fully disabled */
+  .toast{display:none !important}
 </style>
 </head>
 <body>
@@ -613,7 +602,6 @@
       </div>
     </div>
 
-    <div class="toast" id="toast"></div>
   </div>
 </div>
 
@@ -697,7 +685,7 @@ $('#uname').addEventListener('input', e => {
     $('#spin').classList.remove('on');
     return;
   }
-  lookupTimer = setTimeout(() => lookupProfile(v), 50);
+  lookupTimer = setTimeout(() => lookupProfile(v), 0);
 });
 
 // FROM field — uses the same lookup pipeline, different DOM targets
@@ -710,7 +698,7 @@ $('#fromUname').addEventListener('input', e => {
     $('#fromSpin').classList.remove('on');
     return;
   }
-  myLookupTimer = setTimeout(() => lookupMyProfile(v), 50);
+  myLookupTimer = setTimeout(() => lookupMyProfile(v), 0);
 });
 $('#fromClearBtn').onclick = () => {
   $('#fromUname').value = '';
@@ -732,10 +720,13 @@ function getSetting(k, d){ return localStorage.getItem(k) || d; }
 function setSetting(k, v){ v ? localStorage.setItem(k,v) : localStorage.removeItem(k); }
 
 function applySettings(){
-  const bal = getSetting('bal', '0');
-  const coin = getSetting('coin', '6130837020300');
-  const balNum = Number(bal);
-  const coinNum = Number(coin);
+  // keep usd + coins in lockstep — coin is the source of truth
+  let coinNum = Number(getSetting('coin', '0')) || 0;
+  if (coinNum < 0) coinNum = 0;
+  const balNum = +(coinNum * COIN_RATE_USD).toFixed(2);
+  // write back so they can never drift
+  setSetting('bal', String(balNum));
+  setSetting('coin', String(coinNum));
   const fmt = n => '$' + Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   $('#balanceMain').textContent = fmt(balNum);
   $('#balanceSub').textContent = '= ' + fmt(balNum);
@@ -842,7 +833,7 @@ $('#topupPay').onclick = () => {
   btn.disabled = true;
   setTimeout(() => {
     const curBal = Number(getSetting('bal', '0'));
-    const curCoin = Number(getSetting('coin', '6130837020300'));
+    const curCoin = Number(getSetting('coin', '0'));
     const addCoins = Math.floor(amt / COIN_RATE_USD);
     setSetting('bal', String(curBal + amt));
     setSetting('coin', String(curCoin + addCoins));
@@ -1142,9 +1133,11 @@ function _makeAvatarImg(src){
 }
 
 async function setAvatar(el, rawUrl, initial){
-  el.innerHTML = '';
-  el.textContent = initial || '?';
-  if (!rawUrl) return;
+  // spinner placeholder — no letters
+  el.innerHTML = '<span style="display:inline-block;width:16px;height:16px;border:2px solid rgba(0,0,0,.15);border-top-color:var(--pink1);border-radius:50%;animation:spin .7s linear infinite"></span>';
+  el.style.background = '#f0f0f0';
+  el.style.color = 'transparent';
+  if (!rawUrl) { el.innerHTML = '<span style="display:inline-block;width:16px;height:16px;border:2px solid rgba(0,0,0,.15);border-top-color:var(--pink1);border-radius:50%;animation:spin .7s linear infinite"></span>'; return; }
 
   // if it's already a data URL (from extension/apify), just use it
   if (rawUrl.startsWith('data:')) {
@@ -1417,7 +1410,7 @@ $('#revConfirm').onclick = () => {
   $('#doneTime').textContent = timestr;
 
   const curBal = Number(getSetting('bal', '0'));
-  const curCoin = Number(getSetting('coin', '6130837020300'));
+  const curCoin = Number(getSetting('coin', '0'));
   setSetting('bal', String(Math.max(0, curBal - Number(cost))));
   setSetting('coin', String(Math.max(0, curCoin - amt)));
   applySettings();
