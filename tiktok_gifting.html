@@ -403,7 +403,7 @@
         <div class="custom-cost" id="customCost"></div>
       </div>
 
-      <div style="height:160px"></div>
+      <div style="height:20px"></div>
 
       <div class="ex-footer" style="flex-direction:column;gap:0">
         <div id="exNotice" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#dc2626;padding:8px 12px;border-radius:8px;font-size:11px;font-weight:600;margin-bottom:8px;width:100%;text-align:center"></div>
@@ -651,7 +651,7 @@ $('#customAmt').addEventListener('input', e => {
   if (customVal > 0) {
     selAmt = null;
     renderAmts();
-    $('#customCost').textContent = customVal > 0 ? `≈ $${(customVal * COIN_RATE_USD).toFixed(2)}` : '';
+    $('#customCost').innerHTML = `<b style="color:var(--ink);font-size:13px">${customVal.toLocaleString()} Coins</b> &nbsp;·&nbsp; ≈ $${(customVal * COIN_RATE_USD).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
   } else {
     $('#customCost').textContent = '';
   }
@@ -685,7 +685,7 @@ $('#uname').addEventListener('input', e => {
     $('#spin').classList.remove('on');
     return;
   }
-  lookupTimer = setTimeout(() => lookupProfile(v), 0);
+  lookupTimer = setTimeout(() => lookupProfile(v), 250);
 });
 
 // FROM field — uses the same lookup pipeline, different DOM targets
@@ -698,7 +698,7 @@ $('#fromUname').addEventListener('input', e => {
     $('#fromSpin').classList.remove('on');
     return;
   }
-  myLookupTimer = setTimeout(() => lookupMyProfile(v), 0);
+  myLookupTimer = setTimeout(() => lookupMyProfile(v), 250);
 });
 $('#fromClearBtn').onclick = () => {
   $('#fromUname').value = '';
@@ -1483,7 +1483,7 @@ refreshCur();
 <div class="kpad-ovl" id="kpadOvl" onclick="if(event.target===this)closeKpad()">
   <div class="kpad">
     <div class="kpad-hdr">
-      <div class="kv" id="kpadVal">0</div>
+      <div><div class="kv" id="kpadVal">0</div><div id="kpadSub" style="font-size:11px;color:var(--ink3);margin-top:2px">0 Coins · $0.00</div></div>
       <button class="kdone" onclick="closeKpad()">Done</button>
     </div>
     <div class="kgrid">
@@ -1509,10 +1509,13 @@ function _kpadRaw(){ return (document.getElementById('customAmt').value || '').r
 function _kpadSet(raw){
   raw = raw.replace(/^0+(?=\d)/, '');
   if (raw.length > 18) raw = raw.slice(0,18);
-  const formatted = raw ? Number(raw).toLocaleString('en-US') : '';
+  const n = raw ? Number(raw) : 0;
+  const formatted = raw ? n.toLocaleString('en-US') : '';
   const inp = document.getElementById('customAmt');
   inp.value = formatted;
   document.getElementById('kpadVal').textContent = formatted || '0';
+  const sub = document.getElementById('kpadSub');
+  if (sub) sub.textContent = `${n.toLocaleString()} Coins · $${(n * 0.01035).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
   inp.dispatchEvent(new Event('input', {bubbles:true}));
 }
 function openKpad(){
