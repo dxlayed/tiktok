@@ -616,6 +616,9 @@ let lookupSeq = 0;
 
 const $ = s => document.querySelector(s);
 
+// real tiktok coin rate: 1 coin ≈ $0.01035 USD
+const COIN_RATE_USD = 0.01035;
+
 // amount presets
 function renderAmts(){
   const g = $('#amtGrid');
@@ -772,9 +775,6 @@ $('#settingsSave').onclick = () => {
   }
   $('#settingsMask').style.display = 'none';
 };
-
-// real tiktok coin rate: 1 coin ≈ $0.01035 USD
-const COIN_RATE_USD = 0.01035;
 
 // ===== TOP UP =====
 function updateTopupCoins(){
