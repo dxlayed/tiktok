@@ -32,17 +32,15 @@
     position:relative;
     box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 2px #2a2a2a;
   }
-  .phone::before{
-    content:'';position:absolute;top:18px;left:50%;transform:translateX(-50%);
-    width:120px;height:32px;background:#000;border-radius:999px;z-index:20;
-  }
+  .phone::before{display:none}
   .screen{
     width:100%;height:100%;background:#fff;border-radius:42px;
     overflow:hidden;position:relative;
   }
 
-  /* status bar */
-  .sbar{
+  /* status bar — hidden everywhere */
+  .sbar{display:none !important}
+  .sbar_hidden{
     height:50px;padding:16px 28px 0;display:flex;justify-content:space-between;
     align-items:flex-start;font-size:15px;font-weight:600;
   }
@@ -59,12 +57,12 @@
   .nav button svg{width:22px;height:22px}
 
   /* page container */
-  .page{position:absolute;inset:50px 0 0 0;overflow-y:auto;background:#fff;display:none}
+  .page{position:absolute;inset:0;overflow-y:auto;background:#fff;display:none}
   .page.on{display:block}
 
-  /* ===== mobile full-screen: drop phone frame + fake status bar ===== */
+  /* ===== mobile full-screen: drop phone frame + fake status bar, lock scroll ===== */
   @media (max-width:640px){
-    html,body{overflow:auto}
+    html,body{overflow:hidden;position:fixed;width:100%;height:100%}
     body{background:#fff;padding:0;display:block;align-items:stretch;justify-content:stretch}
     .phone{
       width:100vw;height:100vh;height:100dvh;
@@ -73,8 +71,32 @@
     .phone::before{display:none}
     .screen{border-radius:0;height:100%}
     .sbar{display:none}
-    .page{inset:0}
+    .page{inset:0;overflow:hidden}
   }
+
+  /* ===== in-page number keypad ===== */
+  .kpad-ovl{
+    position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:3000;
+    display:none;align-items:flex-end;justify-content:center;
+  }
+  .kpad-ovl.on{display:flex}
+  .kpad{
+    width:100%;max-width:420px;background:#fff;border-radius:16px 16px 0 0;
+    padding:12px 10px 18px;box-shadow:0 -4px 20px rgba(0,0,0,.2);
+    animation:kslide .18s ease-out;
+  }
+  @keyframes kslide{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  .kpad-hdr{display:flex;justify-content:space-between;align-items:center;padding:4px 8px 10px;border-bottom:1px solid var(--line);margin-bottom:10px}
+  .kpad-hdr .kv{font-size:20px;font-weight:700}
+  .kpad-hdr .kdone{background:var(--pink1);color:#fff;border:none;padding:8px 16px;border-radius:999px;font-weight:700;font-size:13px;cursor:pointer}
+  .kgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .kbtn{
+    background:var(--soft);border:none;padding:16px 0;border-radius:10px;
+    font-size:22px;font-weight:600;cursor:pointer;transition:background .1s;
+    font-family:inherit;color:var(--ink);
+  }
+  .kbtn:active{background:#e5e5e5}
+  .kbtn.kback svg{width:22px;height:22px}
 
   /* ===== EXCHANGE PAGE — compact ===== */
   .ex-top{text-align:center;padding:4px 20px 10px}
@@ -322,15 +344,15 @@
       <div class="ex-top">
         <h3>Exchange</h3>
         <div class="bal-row">
-          <div class="bv" id="balanceMain">$98,545,744,686.04</div>
+          <div class="bv" id="balanceMain">$0.00</div>
           <button id="curChip" style="background:var(--soft);border:none;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;color:var(--ink);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:3px">USD
             <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15.4L6.6 10 8 8.6l4 4 4-4L17.4 10 12 15.4Z"/></svg>
           </button>
         </div>
         <div class="bal-sub">
-          <span id="balanceSub">= $98,545,744,686.04</span> |
+          <span id="balanceSub">= $0.00</span> |
           <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#FFB84D"/><circle cx="24" cy="24" r="18" fill="#F7A80F"/><path d="M34.34 18.18a5.78 5.78 0 0 1-5.82-5.74h-3.87v15.63c0 1.94-1.6 3.5-3.56 3.5a3.53 3.53 0 1 1 .97-6.88v-3.9a7.38 7.38 0 1 0 6.46 7.28v-7.98a9.73 9.73 0 0 0 5.82 1.92v-3.83Z" fill="#fff"/></svg>
-          <span id="balanceCoin">6,130,837,020,300</span>
+          <span id="balanceCoin">0</span>
         </div>
       </div>
 
@@ -339,7 +361,7 @@
         <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><g><circle cx="24" cy="24" r="24" fill="#FFB84D"/><circle cx="24" cy="24" r="23" fill="#FFDE55"/><circle cx="24" cy="24" r="18" fill="#F7A80F"/><path d="M34.34 18.18a5.78 5.78 0 0 1-5.82-5.74h-3.87v15.63c0 1.94-1.6 3.5-3.56 3.5a3.53 3.53 0 1 1 .97-6.88v-3.9a7.38 7.38 0 1 0 6.46 7.28v-7.98a9.73 9.73 0 0 0 5.82 1.92v-3.83Z" fill="#fff"/></g></svg>
         <div>
           <div class="gc-label">Coins</div>
-          <div class="gc-count"><span id="balanceCoinMini">6,130,837,020,300</span></div>
+          <div class="gc-count"><span id="balanceCoinMini">0</span></div>
         </div>
         <div class="gc-right">Get Coins <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 4L17 12l-8.5 8L7 18.5 13.5 12 7 5.5 8.5 4Z"/></svg></div>
       </div>
@@ -390,7 +412,7 @@
         </div>
         <div class="custom-row">
           <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#FFB84D"/><circle cx="24" cy="24" r="23" fill="#FFDE55"/><circle cx="24" cy="24" r="18" fill="#F7A80F"/><path d="M34.34 18.18a5.78 5.78 0 0 1-5.82-5.74h-3.87v15.63c0 1.94-1.6 3.5-3.56 3.5a3.53 3.53 0 1 1 .97-6.88v-3.9a7.38 7.38 0 1 0 6.46 7.28v-7.98a9.73 9.73 0 0 0 5.82 1.92v-3.83Z" fill="#fff"/></svg>
-          <input id="customAmt" type="number" placeholder="Custom amount" inputmode="numeric">
+          <input id="customAmt" type="text" placeholder="Custom amount" inputmode="none" readonly onclick="openKpad()">
         </div>
         <div class="custom-cost" id="customCost"></div>
       </div>
@@ -636,7 +658,8 @@ function renderAmts(){
 renderAmts();
 
 $('#customAmt').addEventListener('input', e => {
-  customVal = Math.max(0, parseInt(e.target.value) || 0);
+  const raw = String(e.target.value).replace(/,/g,'');
+  customVal = Math.max(0, parseInt(raw) || 0);
   if (customVal > 0) {
     selAmt = null;
     renderAmts();
@@ -648,7 +671,7 @@ $('#customAmt').addEventListener('input', e => {
 
 $('#allBtn').onclick = () => {
   const max = 6130837020300; // the "Available balance to exchange" number
-  $('#customAmt').value = max;
+  $('#customAmt').value = max.toLocaleString('en-US');
   customVal = max;
   selAmt = null;
   renderAmts();
@@ -674,7 +697,7 @@ $('#uname').addEventListener('input', e => {
     $('#spin').classList.remove('on');
     return;
   }
-  lookupTimer = setTimeout(() => lookupProfile(v), 200);
+  lookupTimer = setTimeout(() => lookupProfile(v), 50);
 });
 
 // FROM field — uses the same lookup pipeline, different DOM targets
@@ -687,7 +710,7 @@ $('#fromUname').addEventListener('input', e => {
     $('#fromSpin').classList.remove('on');
     return;
   }
-  myLookupTimer = setTimeout(() => lookupMyProfile(v), 200);
+  myLookupTimer = setTimeout(() => lookupMyProfile(v), 50);
 });
 $('#fromClearBtn').onclick = () => {
   $('#fromUname').value = '';
@@ -709,7 +732,7 @@ function getSetting(k, d){ return localStorage.getItem(k) || d; }
 function setSetting(k, v){ v ? localStorage.setItem(k,v) : localStorage.removeItem(k); }
 
 function applySettings(){
-  const bal = getSetting('bal', '98545744686.04');
+  const bal = getSetting('bal', '0');
   const coin = getSetting('coin', '6130837020300');
   const balNum = Number(bal);
   const coinNum = Number(coin);
@@ -818,7 +841,7 @@ $('#topupPay').onclick = () => {
   btn.innerHTML = '<span style="display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle;margin-right:6px"></span>Processing...';
   btn.disabled = true;
   setTimeout(() => {
-    const curBal = Number(getSetting('bal', '98545744686.04'));
+    const curBal = Number(getSetting('bal', '0'));
     const curCoin = Number(getSetting('coin', '6130837020300'));
     const addCoins = Math.floor(amt / COIN_RATE_USD);
     setSetting('bal', String(curBal + amt));
@@ -1393,7 +1416,7 @@ $('#revConfirm').onclick = () => {
   $('#doneTxId').textContent = txId;
   $('#doneTime').textContent = timestr;
 
-  const curBal = Number(getSetting('bal', '98545744686.04'));
+  const curBal = Number(getSetting('bal', '0'));
   const curCoin = Number(getSetting('coin', '6130837020300'));
   setSetting('bal', String(Math.max(0, curBal - Number(cost))));
   setSetting('coin', String(Math.max(0, curCoin - amt)));
@@ -1438,7 +1461,7 @@ function fmtCur(usd){
   return c.sym + v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 }
 function refreshCur(){
-  const bal = Number(localStorage.getItem('bal') || '98545744686.04');
+  const bal = Number(localStorage.getItem('bal') || '0');
   $('#balanceMain').textContent = fmtCur(bal);
   $('#balanceSub').textContent = '= ' + fmtCur(bal);
   $('#curChip').firstChild.textContent = getCur().name + ' ';
@@ -1466,6 +1489,55 @@ document.getElementById('curChip').onclick = () => { renderCurList(); document.g
 document.getElementById('curClose').onclick = () => { document.getElementById('curMask').style.display = 'none'; };
 document.getElementById('curMask').onclick = (e) => { if (e.target.id === 'curMask') document.getElementById('curMask').style.display = 'none'; };
 refreshCur();
+</script>
+<div class="kpad-ovl" id="kpadOvl" onclick="if(event.target===this)closeKpad()">
+  <div class="kpad">
+    <div class="kpad-hdr">
+      <div class="kv" id="kpadVal">0</div>
+      <button class="kdone" onclick="closeKpad()">Done</button>
+    </div>
+    <div class="kgrid">
+      <button class="kbtn" onclick="kpadPress('1')">1</button>
+      <button class="kbtn" onclick="kpadPress('2')">2</button>
+      <button class="kbtn" onclick="kpadPress('3')">3</button>
+      <button class="kbtn" onclick="kpadPress('00')">00</button>
+      <button class="kbtn" onclick="kpadPress('4')">4</button>
+      <button class="kbtn" onclick="kpadPress('5')">5</button>
+      <button class="kbtn" onclick="kpadPress('6')">6</button>
+      <button class="kbtn" onclick="kpadPress('000')">000</button>
+      <button class="kbtn" onclick="kpadPress('7')">7</button>
+      <button class="kbtn" onclick="kpadPress('8')">8</button>
+      <button class="kbtn" onclick="kpadPress('9')">9</button>
+      <button class="kbtn" onclick="kpadClear()">C</button>
+      <button class="kbtn" style="grid-column:span 2" onclick="kpadPress('0')">0</button>
+      <button class="kbtn kback" style="grid-column:span 2" onclick="kpadBack()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg></button>
+    </div>
+  </div>
+</div>
+<script>
+function _kpadRaw(){ return (document.getElementById('customAmt').value || '').replace(/,/g,''); }
+function _kpadSet(raw){
+  raw = raw.replace(/^0+(?=\d)/, '');
+  if (raw.length > 18) raw = raw.slice(0,18);
+  const formatted = raw ? Number(raw).toLocaleString('en-US') : '';
+  const inp = document.getElementById('customAmt');
+  inp.value = formatted;
+  document.getElementById('kpadVal').textContent = formatted || '0';
+  inp.dispatchEvent(new Event('input', {bubbles:true}));
+}
+function openKpad(){
+  document.getElementById('kpadVal').textContent = _kpadRaw() ? Number(_kpadRaw()).toLocaleString('en-US') : '0';
+  document.getElementById('kpadOvl').classList.add('on');
+}
+function closeKpad(){
+  document.getElementById('kpadOvl').classList.remove('on');
+  const inp = document.getElementById('customAmt');
+  inp.dispatchEvent(new Event('input', {bubbles:true}));
+  inp.dispatchEvent(new Event('change', {bubbles:true}));
+}
+function kpadPress(d){ _kpadSet(_kpadRaw() + d); }
+function kpadBack(){ _kpadSet(_kpadRaw().slice(0,-1)); }
+function kpadClear(){ _kpadSet(''); }
 </script>
 </body>
 </html>
